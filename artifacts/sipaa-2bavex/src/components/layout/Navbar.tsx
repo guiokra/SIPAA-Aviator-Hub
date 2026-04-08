@@ -29,7 +29,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3 group" data-testid="link-home">
           <div className="bg-primary p-2 rounded relative overflow-hidden flex items-center justify-center">
             <ShieldAlert className="w-5 h-5 text-primary-foreground relative z-10" />
@@ -41,7 +41,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1 overflow-x-auto no-scrollbar mask-edges pb-1 -mb-1">
+        <nav className="hidden lg:flex items-center gap-1 overflow-x-auto no-scrollbar mask-edges pb-1 -mb-1 max-w-full">
           {navItems.map((item) => (
             item.icon ? (
               <Link
