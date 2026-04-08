@@ -220,9 +220,39 @@
 }
 
 .fgr-optcell .fgr-r:hover { background: var(--fgr-surface-3); }
-.fgr-r input { width: 18px; height: 18px; accent-color: var(--fgr-accent); }
+.fgr-r input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid #b8c5d6;
+  border-radius: 999px;
+  background: #fff;
+  display: grid;
+  place-content: center;
+  transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .08s ease;
+}
+.fgr-r input::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  transform: scale(0);
+  transition: transform .16s ease;
+  background: linear-gradient(180deg, #4ea1ff, #1d4ed8);
+}
 .fgr-r input:checked {
-  accent-color: var(--fgr-accent);
+  border-color: #2f6feb;
+  background: #eaf2ff;
+  box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+}
+.fgr-r input:checked::before {
+  transform: scale(1);
+}
+.fgr-r input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37,99,235,.18);
 }
 .fgr-r input:checked + .fgr-val {
   color: var(--fgr-accent);

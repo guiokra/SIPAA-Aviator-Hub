@@ -164,6 +164,7 @@ const RadioRow = memo(function RadioRow({ item, section, current, onPointerDown,
               name={`${section}_${item.id}`}
               value={v}
               checked={current === v}
+              className="fgr-radio-input"
               onPointerDown={() => onPointerDown(item.id, v)}
               onClick={(e) => { e.preventDefault(); onClick(item.id, v); }}
               onChange={() => {}}
