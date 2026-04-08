@@ -1,8 +1,8 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, memo } from "react";
 import "../styles/fgr.css";
 
 /* ─────────────────────────────────────────────────────────
-   DATA STRUCTURES  (identical to reference HTML)
+   DATA STRUCTURES
 ───────────────────────────────────────────────────────── */
 
 type RadioVal = "S" | "N" | "D";
@@ -120,10 +120,7 @@ const GRAVIDADE: GravItem[] = [
 
 function getToday(): string {
   const d = new Date();
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
 function formatStamp(): string {
@@ -148,49 +145,129 @@ function sumSection(items: Item[], radios: Record<string, RadioVal | null>): { m
 }
 
 function classifyRisk(r: number): { label: string; cls: string } {
-  if (r <= 49)  return { label: "Baixo", cls: "low" };
-  if (r <= 94)  return { label: "Médio", cls: "med" };
-  if (r <= 124) return { label: "Alto", cls: "high" };
-  return { label: "Muito Alto", cls: "vhigh" };
+  if (r <= 49)  return { label: "Baixo",     cls: "low"   };
+  if (r <= 94)  return { label: "Médio",     cls: "med"   };
+  if (r <= 124) return { label: "Alto",      cls: "high"  };
+  return              { label: "Muito Alto", cls: "vhigh" };
 }
 
 /* ─────────────────────────────────────────────────────────
-   COMPONENT
+   SUB-COMPONENTS  — defined at module scope to avoid
+   remounting on every parent re-render
+───────────────────────────────────────────────────────── */
+
+interface RadioRowProps {
+  item: Item;
+  section: string;
+  current: RadioVal | null;
+  onPointerDown: (itemId: string, val: RadioVal) => void;
+  onClick: (itemId: string, val: RadioVal) => void;
+}
+
+const RadioRow = memo(function RadioRow({ item, section, current, onPointerDown, onClick }: RadioRowProps) {
+  const answered = current !== null;
+  return (
+    <tr className={`fgr-question-row${answered ? " is-answered" : ""}`}>
+      <td className="fgr-w-item">{item.text}</td>
+      {(["S","N","D"] as RadioVal[]).map(v => (
+        <td key={v} className={`fgr-optcell fgr-w-${v.toLowerCase()}`}>
+          <label className={`fgr-r fgr-tag${v}`}>
+            <input
+              type="radio"
+              name={`${section}_${item.id}`}
+              value={v}
+              checked={current === v}
+              onPointerDown={() => onPointerDown(item.id, v)}
+              onClick={(e) => { e.preventDefault(); onClick(item.id, v); }}
+              onChange={() => {}}
+            />
+            <span className="fgr-val">{item.w[v]}</span>
+          </label>
+        </td>
+      ))}
+    </tr>
+  );
+});
+
+interface SectionTableProps {
+  items: Item[];
+  section: string;
+  radios: Record<string, RadioVal | null>;
+  totals: { min: number; max: number };
+  label: string;
+  onPointerDown: (itemId: string, val: RadioVal) => void;
+  onClick: (itemId: string, val: RadioVal) => void;
+}
+
+const SectionTable = memo(function SectionTable({
+  items, section, radios, totals, label, onPointerDown, onClick,
+}: SectionTableProps) {
+  return (
+    <div className="fgr-box">
+      <div className="fgr-box-h">
+        <b>{label}</b>
+        <span>Mín <b>{totals.min}</b> | Máx <b>{totals.max}</b></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th className="fgr-w-item">Item</th>
+            <th className="fgr-w-s">SIM</th>
+            <th className="fgr-w-n">NÃO</th>
+            <th className="fgr-w-d">DESC</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map(it => (
+            <RadioRow
+              key={it.id}
+              item={it}
+              section={section}
+              current={radios[it.id] ?? null}
+              onPointerDown={onPointerDown}
+              onClick={onClick}
+            />
+          ))}
+        </tbody>
+      </table>
+      <div className="fgr-section-total">
+        <div>Somatório: Mín <b>{totals.min}</b> | Máx <b>{totals.max}</b></div>
+      </div>
+    </div>
+  );
+});
+
+/* ─────────────────────────────────────────────────────────
+   MAIN COMPONENT
 ───────────────────────────────────────────────────────── */
 
 type TipoVoo = "REGULAR" | "INSTRUCAO" | "IFR" | "OVN" | "TECNICO";
 
 interface Header {
-  missao: string;
-  local: string;
-  data: string;
-  preenchidoPor: string;
-  funcao: string;
-  trigrama: string;
+  missao: string; local: string; data: string;
+  preenchidoPor: string; funcao: string; trigrama: string;
 }
 
 export default function Fgr() {
-  const [header, setHeader] = useState<Header>({
-    missao: "", local: "", data: getToday(), preenchidoPor: "", funcao: "", trigrama: "",
-  });
-  const [tipoVoo, setTipoVoo] = useState<TipoVoo>("REGULAR");
-  const [p3Radios, setP3Radios] = useState<Record<string, RadioVal | null>>({});
-  const [p4Radios, setP4Radios] = useState<Record<string, RadioVal | null>>({});
+  const [header, setHeader]       = useState<Header>({ missao:"", local:"", data:getToday(), preenchidoPor:"", funcao:"", trigrama:"" });
+  const [tipoVoo, setTipoVoo]     = useState<TipoVoo>("REGULAR");
+  const [p3Radios, setP3Radios]   = useState<Record<string, RadioVal | null>>({});
+  const [p4Radios, setP4Radios]   = useState<Record<string, RadioVal | null>>({});
   const [gravidade, setGravidade] = useState<Record<string, boolean>>({});
   const [mitigation, setMitigation] = useState("");
-  const [stamp, setStamp] = useState(formatStamp);
+  const [stamp, setStamp]         = useState(formatStamp);
 
   const wasCheckedRef = useRef<Record<string, boolean>>({});
 
   const updateStamp = useCallback(() => setStamp(formatStamp()), []);
 
-  /* ── Compute totals ─────────────────────────────── */
+  /* ── Totals (derived) ────────────────────────────── */
   const p3 = {
-    rh: sumSection(PARTE_III.RH, p3Radios),
-    me: sumSection(PARTE_III.METEO, p3Radios),
+    rh: sumSection(PARTE_III.RH,       p3Radios),
+    me: sumSection(PARTE_III.METEO,    p3Radios),
     ma: sumSection(PARTE_III.MATERIAL, p3Radios),
-    mi: sumSection(PARTE_III.MISSAO, p3Radios),
-    or: sumSection(PARTE_III.ORG, p3Radios),
+    mi: sumSection(PARTE_III.MISSAO,   p3Radios),
+    or: sumSection(PARTE_III.ORG,      p3Radios),
   };
   const p3Total = {
     min: p3.rh.min + p3.me.min + p3.ma.min + p3.mi.min + p3.or.min,
@@ -199,142 +276,64 @@ export default function Fgr() {
 
   const p4 = {
     in: sumSection(PARTE_IV.INSTRUCAO, p4Radios),
-    if: sumSection(PARTE_IV.IFR, p4Radios),
-    ov: sumSection(PARTE_IV.OVN, p4Radios),
-    te: sumSection(PARTE_IV.TECNICO, p4Radios),
+    if: sumSection(PARTE_IV.IFR,       p4Radios),
+    ov: sumSection(PARTE_IV.OVN,       p4Radios),
+    te: sumSection(PARTE_IV.TECNICO,   p4Radios),
   };
-
   const p4Active = tipoVoo === "INSTRUCAO" ? p4.in
-    : tipoVoo === "IFR" ? p4.if
-    : tipoVoo === "OVN" ? p4.ov
+    : tipoVoo === "IFR"     ? p4.if
+    : tipoVoo === "OVN"     ? p4.ov
     : tipoVoo === "TECNICO" ? p4.te
-    : { min: 0, max: 0 };
+    : { min:0, max:0 };
 
   const tgMin = p3Total.min + p4Active.min;
   const tgMax = p3Total.max + p4Active.max;
 
-  // Auto-gravity from tipo voo
   const effectiveGrav = { ...gravidade };
-  GRAVIDADE.forEach(g => {
-    if (g.fixed || !g.autoByTipo) return;
-    effectiveGrav[g.id] = tipoVoo === g.autoByTipo;
-  });
+  GRAVIDADE.forEach(g => { if (!g.fixed && g.autoByTipo) effectiveGrav[g.id] = tipoVoo === g.autoByTipo; });
 
   let gravTotal = 1;
-  GRAVIDADE.forEach(g => {
-    if (g.fixed) return;
-    if (effectiveGrav[g.id]) gravTotal += g.pts;
-  });
+  GRAVIDADE.forEach(g => { if (!g.fixed && effectiveGrav[g.id]) gravTotal += g.pts; });
 
   const riskMin = tgMin * gravTotal;
   const riskMax = tgMax * gravTotal;
-  const grade = classifyRisk(riskMax);
+  const grade   = classifyRisk(riskMax);
 
-  /* ── Handlers ───────────────────────────────────── */
+  /* ── Handlers ─────────────────────────────────────── */
+  const handleP3PointerDown = useCallback((itemId: string, val: RadioVal) => {
+    wasCheckedRef.current[`p3_${itemId}`] = (p3Radios[itemId] === val);
+  }, [p3Radios]);
 
-  function handleRadioPointerDown(section: "p3" | "p4", id: string, val: RadioVal) {
-    const radios = section === "p3" ? p3Radios : p4Radios;
-    wasCheckedRef.current[`${section}_${id}`] = radios[id] === val;
-  }
-
-  function handleRadioClick(section: "p3" | "p4", id: string, val: RadioVal) {
-    const key = `${section}_${id}`;
-    if (wasCheckedRef.current[key]) {
-      // deselect
-      if (section === "p3") setP3Radios(prev => ({ ...prev, [id]: null }));
-      else setP4Radios(prev => ({ ...prev, [id]: null }));
-    } else {
-      if (section === "p3") setP3Radios(prev => ({ ...prev, [id]: val }));
-      else setP4Radios(prev => ({ ...prev, [id]: val }));
-    }
+  const handleP3Click = useCallback((itemId: string, val: RadioVal) => {
+    const key = `p3_${itemId}`;
+    setP3Radios(prev => ({ ...prev, [itemId]: wasCheckedRef.current[key] ? null : val }));
     wasCheckedRef.current[key] = false;
-    updateStamp();
-  }
+    setStamp(formatStamp());
+  }, []);
 
-  function handleTipoVooChange(val: TipoVoo) {
-    setTipoVoo(val);
-    updateStamp();
-  }
+  const handleP4PointerDown = useCallback((itemId: string, val: RadioVal) => {
+    wasCheckedRef.current[`p4_${itemId}`] = (p4Radios[itemId] === val);
+  }, [p4Radios]);
 
-  function handleGravChange(id: string, checked: boolean) {
-    setGravidade(prev => ({ ...prev, [id]: checked }));
-    updateStamp();
-  }
+  const handleP4Click = useCallback((itemId: string, val: RadioVal) => {
+    const key = `p4_${itemId}`;
+    setP4Radios(prev => ({ ...prev, [itemId]: wasCheckedRef.current[key] ? null : val }));
+    wasCheckedRef.current[key] = false;
+    setStamp(formatStamp());
+  }, []);
 
   function handleReset() {
     setP3Radios({});
     setP4Radios({});
     setTipoVoo("REGULAR");
     setGravidade({});
-    setHeader({ missao:"", local:"", data: getToday(), preenchidoPor:"", funcao:"", trigrama:"" });
+    setHeader({ missao:"", local:"", data:getToday(), preenchidoPor:"", funcao:"", trigrama:"" });
     setMitigation("");
-    updateStamp();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setStamp(formatStamp());
+    window.scrollTo({ top:0, behavior:"smooth" });
   }
 
-  function handlePDF() {
-    window.print();
-  }
-
-  /* ── Radio row renderer ─────────────────────────── */
-  function RadioRow({ item, section, radios }: { item: Item; section: "p3" | "p4"; radios: Record<string, RadioVal | null> }) {
-    const current = radios[item.id] ?? null;
-    const answered = current !== null;
-    return (
-      <tr className={`fgr-question-row${answered ? " is-answered" : ""}`}>
-        <td className="fgr-w-item">{item.text}</td>
-        {(["S","N","D"] as RadioVal[]).map(v => (
-          <td key={v} className={`fgr-optcell fgr-w-${v.toLowerCase()}`}>
-            <label className={`fgr-r fgr-tag${v}`}>
-              <input
-                type="radio"
-                name={`${section}_${item.id}`}
-                value={v}
-                checked={current === v}
-                onPointerDown={() => handleRadioPointerDown(section, item.id, v)}
-                onClick={() => handleRadioClick(section, item.id, v)}
-                onChange={() => {}}
-              />
-              <span className="fgr-val">{item.w[v]}</span>
-            </label>
-          </td>
-        ))}
-      </tr>
-    );
-  }
-
-  /* ── Section table ─────────────────────────────── */
-  function SectionTable({ items, section, radios, totals, label, minId, maxId }: {
-    items: Item[]; section: "p3" | "p4"; radios: Record<string, RadioVal | null>;
-    totals: {min:number;max:number}; label: string; minId: string; maxId: string;
-  }) {
-    return (
-      <div className="fgr-box">
-        <div className="fgr-box-h">
-          <b>{label}</b>
-          <span>Mín <b id={minId}>{totals.min}</b> | Máx <b id={maxId}>{totals.max}</b></span>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th className="fgr-w-item">Item</th>
-              <th className="fgr-w-s">SIM</th>
-              <th className="fgr-w-n">NÃO</th>
-              <th className="fgr-w-d">DESC</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map(it => <RadioRow key={it.id} item={it} section={section} radios={radios} />)}
-          </tbody>
-        </table>
-        <div className="fgr-section-total">
-          <div>Somatório: Mín <b>{totals.min}</b> | Máx <b>{totals.max}</b></div>
-        </div>
-      </div>
-    );
-  }
-
-  /* ── Render ─────────────────────────────────────── */
+  /* ── Render ───────────────────────────────────────── */
   return (
     <div className="fgr-wrapper">
       <div className="fgr-sheet">
@@ -353,7 +352,7 @@ export default function Fgr() {
           </div>
         </div>
 
-        {/* PARTE I — Cabeçalho */}
+        {/* PARTE I */}
         <div className="fgr-hdr-grid">
           <div className="fgr-hdr-title">
             <div className="fgr-k">PARTE I</div>
@@ -362,19 +361,19 @@ export default function Fgr() {
             <tbody>
               <tr>
                 <td style={{width:"34%"}}><div className="fgr-hdr-lab">Missão (Lc PDV c/ou OMA) / OMO:</div></td>
-                <td style={{width:"66%"}}><input className="fgr-hdr-inp" value={header.missao} onChange={e => { setHeader(h => ({...h, missao: e.target.value})); updateStamp(); }} placeholder="Digite a missão..." /></td>
+                <td style={{width:"66%"}}><input className="fgr-hdr-inp" value={header.missao} onChange={e => { setHeader(h=>({...h,missao:e.target.value})); updateStamp(); }} placeholder="Digite a missão..." /></td>
               </tr>
               <tr>
                 <td><div className="fgr-hdr-lab">Local:</div></td>
-                <td><input className="fgr-hdr-inp" value={header.local} onChange={e => { setHeader(h => ({...h, local: e.target.value})); updateStamp(); }} placeholder="Digite o local..." /></td>
+                <td><input className="fgr-hdr-inp" value={header.local} onChange={e => { setHeader(h=>({...h,local:e.target.value})); updateStamp(); }} placeholder="Digite o local..." /></td>
               </tr>
               <tr>
                 <td><div className="fgr-hdr-lab">Data:</div></td>
-                <td><input type="date" className="fgr-hdr-inp" value={header.data} onChange={e => { setHeader(h => ({...h, data: e.target.value})); updateStamp(); }} /></td>
+                <td><input type="date" className="fgr-hdr-inp" value={header.data} onChange={e => { setHeader(h=>({...h,data:e.target.value})); updateStamp(); }} /></td>
               </tr>
               <tr>
                 <td><div className="fgr-hdr-lab">Preenchido por:</div></td>
-                <td><input className="fgr-hdr-inp" value={header.preenchidoPor} onChange={e => { setHeader(h => ({...h, preenchidoPor: e.target.value})); updateStamp(); }} placeholder="Nome..." /></td>
+                <td><input className="fgr-hdr-inp" value={header.preenchidoPor} onChange={e => { setHeader(h=>({...h,preenchidoPor:e.target.value})); updateStamp(); }} placeholder="Nome..." /></td>
               </tr>
               <tr>
                 <td><div className="fgr-hdr-lab">Função:</div></td>
@@ -382,8 +381,8 @@ export default function Fgr() {
                   <div className="fgr-fn-wrap" role="radiogroup" aria-label="Função">
                     {["PI","PO","PB"].map(fn => (
                       <label key={fn}>
-                        <input type="radio" name="hdrFuncao" value={fn} checked={header.funcao === fn}
-                          onChange={() => { setHeader(h => ({...h, funcao: fn})); updateStamp(); }} />
+                        <input type="radio" name="hdrFuncao" value={fn} checked={header.funcao===fn}
+                          onChange={() => { setHeader(h=>({...h,funcao:fn})); updateStamp(); }} />
                         {fn}
                       </label>
                     ))}
@@ -392,13 +391,13 @@ export default function Fgr() {
               </tr>
               <tr>
                 <td><div className="fgr-hdr-lab">Trigramas da Tripulação (ANV Líder):</div></td>
-                <td><input className="fgr-hdr-inp" value={header.trigrama} onChange={e => { setHeader(h => ({...h, trigrama: e.target.value})); updateStamp(); }} placeholder="Ex.: ABC/DEF/GHI/JKL" /></td>
+                <td><input className="fgr-hdr-inp" value={header.trigrama} onChange={e => { setHeader(h=>({...h,trigrama:e.target.value})); updateStamp(); }} placeholder="Ex.: ABC/DEF/GHI/JKL" /></td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        {/* PARTE III + IV/V layout */}
+        {/* PARTE III + IV/V */}
         <div className="fgr-layout">
 
           {/* ── PARTE III ── */}
@@ -408,11 +407,11 @@ export default function Fgr() {
               <span>Total Parte III: Mín <b>{p3Total.min}</b> | Máx <b>{p3Total.max}</b></span>
             </div>
             <div className="fgr-inner-pad">
-              <SectionTable items={PARTE_III.RH} section="p3" radios={p3Radios} totals={p3.rh} label="a. RECURSOS HUMANOS" minId="p3_rh_min" maxId="p3_rh_max" />
-              <SectionTable items={PARTE_III.METEO} section="p3" radios={p3Radios} totals={p3.me} label="b. METEO" minId="p3_me_min" maxId="p3_me_max" />
-              <SectionTable items={PARTE_III.MATERIAL} section="p3" radios={p3Radios} totals={p3.ma} label="c. MATERIAL" minId="p3_ma_min" maxId="p3_ma_max" />
-              <SectionTable items={PARTE_III.MISSAO} section="p3" radios={p3Radios} totals={p3.mi} label="d. MISSÃO" minId="p3_mi_min" maxId="p3_mi_max" />
-              <SectionTable items={PARTE_III.ORG} section="p3" radios={p3Radios} totals={p3.or} label="e. ORGANIZAÇÃO" minId="p3_or_min" maxId="p3_or_max" />
+              <SectionTable items={PARTE_III.RH}       section="p3" radios={p3Radios} totals={p3.rh} label="a. RECURSOS HUMANOS"  onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.METEO}    section="p3" radios={p3Radios} totals={p3.me} label="b. METEOROLOGIA"       onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.MATERIAL} section="p3" radios={p3Radios} totals={p3.ma} label="c. MATERIAL"           onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.MISSAO}   section="p3" radios={p3Radios} totals={p3.mi} label="d. MISSÃO"             onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.ORG}      section="p3" radios={p3Radios} totals={p3.or} label="e. ORGANIZAÇÃO"        onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
             </div>
           </div>
 
@@ -427,7 +426,7 @@ export default function Fgr() {
               <div className="fgr-left">
                 <div className="fgr-tipo-box">
                   <b>Tipo de voo</b>
-                  <select value={tipoVoo} onChange={e => handleTipoVooChange(e.target.value as TipoVoo)} aria-label="Tipo de voo">
+                  <select value={tipoVoo} onChange={e => { setTipoVoo(e.target.value as TipoVoo); updateStamp(); }} aria-label="Tipo de voo">
                     <option value="REGULAR">Voo Regular</option>
                     <option value="INSTRUCAO">Voo de Instrução</option>
                     <option value="IFR">Voo IFR</option>
@@ -443,16 +442,16 @@ export default function Fgr() {
 
             <div className="fgr-inner-pad">
               {tipoVoo === "INSTRUCAO" && (
-                <SectionTable items={PARTE_IV.INSTRUCAO} section="p4" radios={p4Radios} totals={p4.in} label="a. VOO DE INSTRUÇÃO" minId="p4_in_min" maxId="p4_in_max" />
+                <SectionTable items={PARTE_IV.INSTRUCAO} section="p4" radios={p4Radios} totals={p4.in} label="a. VOO DE INSTRUÇÃO" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />
               )}
               {tipoVoo === "IFR" && (
-                <SectionTable items={PARTE_IV.IFR} section="p4" radios={p4Radios} totals={p4.if} label="b. VOO IFR" minId="p4_if_min" maxId="p4_if_max" />
+                <SectionTable items={PARTE_IV.IFR}       section="p4" radios={p4Radios} totals={p4.if} label="b. VOO IFR"          onPointerDown={handleP4PointerDown} onClick={handleP4Click} />
               )}
               {tipoVoo === "OVN" && (
-                <SectionTable items={PARTE_IV.OVN} section="p4" radios={p4Radios} totals={p4.ov} label="c. VOO OVN" minId="p4_ov_min" maxId="p4_ov_max" />
+                <SectionTable items={PARTE_IV.OVN}       section="p4" radios={p4Radios} totals={p4.ov} label="c. VOO OVN"          onPointerDown={handleP4PointerDown} onClick={handleP4Click} />
               )}
               {tipoVoo === "TECNICO" && (
-                <SectionTable items={PARTE_IV.TECNICO} section="p4" radios={p4Radios} totals={p4.te} label="d. VOO TÉCNICO" minId="p4_te_min" maxId="p4_te_max" />
+                <SectionTable items={PARTE_IV.TECNICO}   section="p4" radios={p4Radios} totals={p4.te} label="d. VOO TÉCNICO"      onPointerDown={handleP4PointerDown} onClick={handleP4Click} />
               )}
               {tipoVoo === "REGULAR" && (
                 <div style={{padding:"16px", color:"var(--fgr-muted)", fontFamily:"var(--fgr-mono)", fontSize:"13px"}}>
@@ -500,7 +499,7 @@ export default function Fgr() {
                                     <input
                                       type="checkbox"
                                       checked={!!effectiveGrav[g.id]}
-                                      onChange={e => handleGravChange(g.id, e.target.checked)}
+                                      onChange={e => { setGravidade(prev=>({...prev,[g.id]:e.target.checked})); updateStamp(); }}
                                       disabled={!!g.autoByTipo}
                                     />
                                     <span>{g.text}</span>
@@ -604,7 +603,7 @@ export default function Fgr() {
                 </div>
               </div>
 
-              {/* Mitigation textarea */}
+              {/* Mitigation */}
               <div style={{padding:"10px"}}>
                 <b>4. Ações da tripulação para gerenciar os potenciais de risco presentes:</b>
                 <textarea
@@ -620,7 +619,7 @@ export default function Fgr() {
 
         {/* Bottom actions */}
         <div className="fgr-bottom-actions">
-          <button className="fgr-btn-primary" type="button" onClick={handlePDF}>Salvar em PDF</button>
+          <button className="fgr-btn-primary" type="button" onClick={() => window.print()}>Salvar em PDF</button>
           <button type="button" onClick={handleReset}>Zerar tudo</button>
         </div>
 
