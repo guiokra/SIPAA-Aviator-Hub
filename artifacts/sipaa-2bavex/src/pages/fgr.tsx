@@ -302,6 +302,10 @@ export default function Fgr() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function handleOpenPDF() {
+    window.print();
+  }
+
   return (
     <div className="fgr-wrapper">
       <div className="fgr-sheet">
@@ -382,6 +386,7 @@ export default function Fgr() {
         </div>
 
         <div className="fgr-bottom-actions">
+          <button className="fgr-btn-primary" type="button" onClick={handleOpenPDF}>Abrir PDF</button>
           <button className="fgr-btn-primary" type="button" onClick={() => window.print()}>Salvar em PDF</button>
           <button type="button" onClick={handleReset}>Zerar tudo</button>
         </div>
