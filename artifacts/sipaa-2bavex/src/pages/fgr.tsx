@@ -1,10 +1,6 @@
 import { useState, useCallback, useRef, memo } from "react";
 import "../styles/fgr.css";
 
-/* ─────────────────────────────────────────────────────────
-   DATA STRUCTURES
-───────────────────────────────────────────────────────── */
-
 type RadioVal = "S" | "N" | "D";
 type RadioWeights = { S: number; N: number; D: number };
 
@@ -33,7 +29,7 @@ const PARTE_III: Record<string, Item[]> = {
     { id:"p3_rh_7", text:"Briefing da missão realizado de forma completa e detalhada.", w:{S:0,N:2,D:2} },
     { id:"p3_rh_8", text:"Houve briefing de segurança para todos os envolvidos na missão, SFC.", w:{S:0,N:3,D:3} },
   ],
-  METEO: [
+  METEOROLOGIA: [
     { id:"p3_me_1", text:"O local de pouso/decolagem foi reconhecido (locais não homologados).", w:{S:0,N:2,D:2} },
     { id:"p3_me_2", text:"Existe aglomeração de pássaros na região de voo.", w:{S:2,N:0,D:2} },
     { id:"p3_me_3", text:"As informações necessárias ao voo estão disponíveis (NOTAM, Meteorologia, etc).", w:{S:0,N:2,D:2} },
@@ -114,10 +110,6 @@ const GRAVIDADE: GravItem[] = [
   { id:"g9", text:"Voo Técnico (Mnt)", pts:1 },
 ];
 
-/* ─────────────────────────────────────────────────────────
-   HELPERS
-───────────────────────────────────────────────────────── */
-
 function getToday(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -145,16 +137,11 @@ function sumSection(items: Item[], radios: Record<string, RadioVal | null>): { m
 }
 
 function classifyRisk(r: number): { label: string; cls: string } {
-  if (r <= 49)  return { label: "Baixo",     cls: "low"   };
-  if (r <= 94)  return { label: "Médio",     cls: "med"   };
-  if (r <= 124) return { label: "Alto",      cls: "high"  };
-  return              { label: "Muito Alto", cls: "vhigh" };
+  if (r <= 49)  return { label: "Baixo", cls: "low" };
+  if (r <= 94)  return { label: "Médio", cls: "med" };
+  if (r <= 124) return { label: "Alto", cls: "high" };
+  return { label: "Muito Alto", cls: "vhigh" };
 }
-
-/* ─────────────────────────────────────────────────────────
-   SUB-COMPONENTS  — defined at module scope to avoid
-   remounting on every parent re-render
-───────────────────────────────────────────────────────── */
 
 interface RadioRowProps {
   item: Item;
@@ -199,9 +186,7 @@ interface SectionTableProps {
   onClick: (itemId: string, val: RadioVal) => void;
 }
 
-const SectionTable = memo(function SectionTable({
-  items, section, radios, totals, label, onPointerDown, onClick,
-}: SectionTableProps) {
+const SectionTable = memo(function SectionTable({ items, section, radios, totals, label, onPointerDown, onClick }: SectionTableProps) {
   return (
     <div className="fgr-box">
       <div className="fgr-box-h">
@@ -237,10 +222,6 @@ const SectionTable = memo(function SectionTable({
   );
 });
 
-/* ─────────────────────────────────────────────────────────
-   MAIN COMPONENT
-───────────────────────────────────────────────────────── */
-
 type TipoVoo = "REGULAR" | "INSTRUCAO" | "IFR" | "OVN" | "TECNICO";
 
 interface Header {
@@ -249,57 +230,45 @@ interface Header {
 }
 
 export default function Fgr() {
-  const [header, setHeader]       = useState<Header>({ missao:"", local:"", data:getToday(), preenchidoPor:"", funcao:"", trigrama:"" });
-  const [tipoVoo, setTipoVoo]     = useState<TipoVoo>("REGULAR");
-  const [p3Radios, setP3Radios]   = useState<Record<string, RadioVal | null>>({});
-  const [p4Radios, setP4Radios]   = useState<Record<string, RadioVal | null>>({});
+  const [header, setHeader] = useState<Header>({ missao:"", local:"", data:getToday(), preenchidoPor:"", funcao:"", trigrama:"" });
+  const [tipoVoo, setTipoVoo] = useState<TipoVoo>("REGULAR");
+  const [p3Radios, setP3Radios] = useState<Record<string, RadioVal | null>>({});
+  const [p4Radios, setP4Radios] = useState<Record<string, RadioVal | null>>({});
   const [gravidade, setGravidade] = useState<Record<string, boolean>>({});
   const [mitigation, setMitigation] = useState("");
-  const [stamp, setStamp]         = useState(formatStamp);
-
+  const [stamp, setStamp] = useState(formatStamp);
   const wasCheckedRef = useRef<Record<string, boolean>>({});
-
   const updateStamp = useCallback(() => setStamp(formatStamp()), []);
 
-  /* ── Totals (derived) ────────────────────────────── */
   const p3 = {
-    rh: sumSection(PARTE_III.RH,       p3Radios),
-    me: sumSection(PARTE_III.METEO,    p3Radios),
+    rh: sumSection(PARTE_III.RH, p3Radios),
+    me: sumSection(PARTE_III.METEOROLOGIA, p3Radios),
     ma: sumSection(PARTE_III.MATERIAL, p3Radios),
-    mi: sumSection(PARTE_III.MISSAO,   p3Radios),
-    or: sumSection(PARTE_III.ORG,      p3Radios),
+    mi: sumSection(PARTE_III.MISSAO, p3Radios),
+    or: sumSection(PARTE_III.ORG, p3Radios),
   };
   const p3Total = {
     min: p3.rh.min + p3.me.min + p3.ma.min + p3.mi.min + p3.or.min,
     max: p3.rh.max + p3.me.max + p3.ma.max + p3.mi.max + p3.or.max,
   };
-
   const p4 = {
     in: sumSection(PARTE_IV.INSTRUCAO, p4Radios),
-    if: sumSection(PARTE_IV.IFR,       p4Radios),
-    ov: sumSection(PARTE_IV.OVN,       p4Radios),
-    te: sumSection(PARTE_IV.TECNICO,   p4Radios),
+    if: sumSection(PARTE_IV.IFR, p4Radios),
+    ov: sumSection(PARTE_IV.OVN, p4Radios),
+    te: sumSection(PARTE_IV.TECNICO, p4Radios),
   };
-  const p4Active = tipoVoo === "INSTRUCAO" ? p4.in
-    : tipoVoo === "IFR"     ? p4.if
-    : tipoVoo === "OVN"     ? p4.ov
-    : tipoVoo === "TECNICO" ? p4.te
-    : { min:0, max:0 };
-
+  const p4Active = tipoVoo === "INSTRUCAO" ? p4.in : tipoVoo === "IFR" ? p4.if : tipoVoo === "OVN" ? p4.ov : tipoVoo === "TECNICO" ? p4.te : { min: 0, max: 0 };
   const tgMin = p3Total.min + p4Active.min;
   const tgMax = p3Total.max + p4Active.max;
 
   const effectiveGrav = { ...gravidade };
   GRAVIDADE.forEach(g => { if (!g.fixed && g.autoByTipo) effectiveGrav[g.id] = tipoVoo === g.autoByTipo; });
-
   let gravTotal = 1;
   GRAVIDADE.forEach(g => { if (!g.fixed && effectiveGrav[g.id]) gravTotal += g.pts; });
-
   const riskMin = tgMin * gravTotal;
   const riskMax = tgMax * gravTotal;
-  const grade   = classifyRisk(riskMax);
+  const grade = classifyRisk(riskMax);
 
-  /* ── Handlers ─────────────────────────────────────── */
   const handleP3PointerDown = useCallback((itemId: string, val: RadioVal) => {
     wasCheckedRef.current[`p3_${itemId}`] = (p3Radios[itemId] === val);
   }, [p3Radios]);
@@ -330,299 +299,92 @@ export default function Fgr() {
     setHeader({ missao:"", local:"", data:getToday(), preenchidoPor:"", funcao:"", trigrama:"" });
     setMitigation("");
     setStamp(formatStamp());
-    window.scrollTo({ top:0, behavior:"smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* ── Render ───────────────────────────────────────── */
   return (
     <div className="fgr-wrapper">
       <div className="fgr-sheet">
-
-        {/* TOPBAR */}
         <div className="fgr-topbar">
           <div>
             <h1>Painel de Gerenciamento de Risco de Voo</h1>
-            <p className="fgr-sub">
-              Layout profissional mantendo as funções do arquivo original: cabeçalho da missão, Partes III e IV com pontuação automática, cálculo de gravidade, risco mínimo/máximo e área de mitigação.
-            </p>
+            <p className="fgr-sub">Layout profissional mantendo as funções do arquivo original: cabeçalho da missão, Partes III e IV com pontuação automática, cálculo de gravidade, risco mínimo/máximo e área de mitigação.</p>
           </div>
-          <div className="fgr-pill">
-            <span>Atualizado:</span>
-            <b>{stamp}</b>
-          </div>
+          <div className="fgr-pill"><span>Atualizado:</span><b>{stamp}</b></div>
         </div>
 
-        {/* PARTE I */}
         <div className="fgr-hdr-grid">
-          <div className="fgr-hdr-title">
-            <div className="fgr-k">PARTE I</div>
-          </div>
+          <div className="fgr-hdr-title"><div className="fgr-k">PARTE I</div></div>
           <table className="fgr-hdr-table">
             <tbody>
-              <tr>
-                <td style={{width:"34%"}}><div className="fgr-hdr-lab">Missão (Lc PDV c/ou OMA) / OMO:</div></td>
-                <td style={{width:"66%"}}><input className="fgr-hdr-inp" value={header.missao} onChange={e => { setHeader(h=>({...h,missao:e.target.value})); updateStamp(); }} placeholder="Digite a missão..." /></td>
-              </tr>
-              <tr>
-                <td><div className="fgr-hdr-lab">Local:</div></td>
-                <td><input className="fgr-hdr-inp" value={header.local} onChange={e => { setHeader(h=>({...h,local:e.target.value})); updateStamp(); }} placeholder="Digite o local..." /></td>
-              </tr>
-              <tr>
-                <td><div className="fgr-hdr-lab">Data:</div></td>
-                <td><input type="date" className="fgr-hdr-inp" value={header.data} onChange={e => { setHeader(h=>({...h,data:e.target.value})); updateStamp(); }} /></td>
-              </tr>
-              <tr>
-                <td><div className="fgr-hdr-lab">Preenchido por:</div></td>
-                <td><input className="fgr-hdr-inp" value={header.preenchidoPor} onChange={e => { setHeader(h=>({...h,preenchidoPor:e.target.value})); updateStamp(); }} placeholder="Nome..." /></td>
-              </tr>
-              <tr>
-                <td><div className="fgr-hdr-lab">Função:</div></td>
-                <td>
-                  <div className="fgr-fn-wrap" role="radiogroup" aria-label="Função">
-                    {["PI","PO","PB"].map(fn => (
-                      <label key={fn}>
-                        <input type="radio" name="hdrFuncao" value={fn} checked={header.funcao===fn}
-                          onChange={() => { setHeader(h=>({...h,funcao:fn})); updateStamp(); }} />
-                        {fn}
-                      </label>
-                    ))}
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td><div className="fgr-hdr-lab">Trigramas da Tripulação (ANV Líder):</div></td>
-                <td><input className="fgr-hdr-inp" value={header.trigrama} onChange={e => { setHeader(h=>({...h,trigrama:e.target.value})); updateStamp(); }} placeholder="Ex.: ABC/DEF/GHI/JKL" /></td>
-              </tr>
+              <tr><td style={{width:"34%"}}><div className="fgr-hdr-lab">Missão (Lc PDV c/ou OMA) / OMO:</div></td><td style={{width:"66%"}}><input className="fgr-hdr-inp" value={header.missao} onChange={e => { setHeader(h=>({...h,missao:e.target.value})); updateStamp(); }} placeholder="Digite a missão..." /></td></tr>
+              <tr><td><div className="fgr-hdr-lab">Local:</div></td><td><input className="fgr-hdr-inp" value={header.local} onChange={e => { setHeader(h=>({...h,local:e.target.value})); updateStamp(); }} placeholder="Digite o local..." /></td></tr>
+              <tr><td><div className="fgr-hdr-lab">Data:</div></td><td><input type="date" className="fgr-hdr-inp" value={header.data} onChange={e => { setHeader(h=>({...h,data:e.target.value})); updateStamp(); }} /></td></tr>
+              <tr><td><div className="fgr-hdr-lab">Preenchido por:</div></td><td><input className="fgr-hdr-inp" value={header.preenchidoPor} onChange={e => { setHeader(h=>({...h,preenchidoPor:e.target.value})); updateStamp(); }} placeholder="Nome..." /></td></tr>
+              <tr><td><div className="fgr-hdr-lab">Função:</div></td><td><div className="fgr-fn-wrap" role="radiogroup" aria-label="Função">{["PI","PO","PB"].map(fn => <label key={fn}><input type="radio" name="hdrFuncao" value={fn} checked={header.funcao===fn} onChange={() => { setHeader(h=>({...h,funcao:fn})); updateStamp(); }} />{fn}</label>)}</div></td></tr>
+              <tr><td><div className="fgr-hdr-lab">Trigramas da Tripulação (ANV Líder):</div></td><td><input className="fgr-hdr-inp" value={header.trigrama} onChange={e => { setHeader(h=>({...h,trigrama:e.target.value})); updateStamp(); }} placeholder="Ex.: ABC/DEF/GHI/JKL" /></td></tr>
             </tbody>
           </table>
         </div>
 
-        {/* PARTE III + IV/V */}
         <div className="fgr-layout">
-
-          {/* ── PARTE III ── */}
           <div className="fgr-box">
-            <div className="fgr-box-h">
-              <b>PARTE III — Gestão (S / N / DESC)</b>
-              <span>Total Parte III: Mín <b>{p3Total.min}</b> | Máx <b>{p3Total.max}</b></span>
-            </div>
+            <div className="fgr-box-h"><b>PARTE III — Gestão (S / N / DESC)</b><span>Total Parte III: Mín <b>{p3Total.min}</b> | Máx <b>{p3Total.max}</b></span></div>
             <div className="fgr-inner-pad">
-              <SectionTable items={PARTE_III.RH}       section="p3" radios={p3Radios} totals={p3.rh} label="a. RECURSOS HUMANOS"  onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
-              <SectionTable items={PARTE_III.METEO}    section="p3" radios={p3Radios} totals={p3.me} label="b. METEOROLOGIA"       onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
-              <SectionTable items={PARTE_III.MATERIAL} section="p3" radios={p3Radios} totals={p3.ma} label="c. MATERIAL"           onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
-              <SectionTable items={PARTE_III.MISSAO}   section="p3" radios={p3Radios} totals={p3.mi} label="d. MISSÃO"             onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
-              <SectionTable items={PARTE_III.ORG}      section="p3" radios={p3Radios} totals={p3.or} label="e. ORGANIZAÇÃO"        onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.RH} section="p3" radios={p3Radios} totals={p3.rh} label="a. RECURSOS HUMANOS" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.METEOROLOGIA} section="p3" radios={p3Radios} totals={p3.me} label="b. METEOROLOGIA" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.MATERIAL} section="p3" radios={p3Radios} totals={p3.ma} label="c. MATERIAL" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.MISSAO} section="p3" radios={p3Radios} totals={p3.mi} label="d. MISSÃO" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.ORG} section="p3" radios={p3Radios} totals={p3.or} label="e. ORGANIZAÇÃO" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
             </div>
           </div>
 
-          {/* ── PARTE IV + V ── */}
           <div className="fgr-box">
-            <div className="fgr-box-h">
-              <b>PARTE IV — Tipo de voo</b>
-              <span>Total Parte IV: Mín <b>{p4Active.min}</b> | Máx <b>{p4Active.max}</b></span>
-            </div>
-
-            <div className="fgr-controls">
-              <div className="fgr-left">
-                <div className="fgr-tipo-box">
-                  <b>Tipo de voo</b>
-                  <select value={tipoVoo} onChange={e => { setTipoVoo(e.target.value as TipoVoo); updateStamp(); }} aria-label="Tipo de voo">
-                    <option value="REGULAR">Voo Regular</option>
-                    <option value="INSTRUCAO">Voo de Instrução</option>
-                    <option value="IFR">Voo IFR</option>
-                    <option value="OVN">Voo OVN</option>
-                    <option value="TECNICO">Voo Técnico (Manutenção/Produção/Recebimento/Ensaio)</option>
-                  </select>
-                </div>
-                <div className="fgr-total-box">
-                  Total Geral (III + IV): Mín <b>{tgMin}</b> | Máx <b>{tgMax}</b>
-                </div>
-              </div>
-            </div>
-
+            <div className="fgr-box-h"><b>PARTE IV — Tipo de voo</b><span>Total Parte IV: Mín <b>{p4Active.min}</b> | Máx <b>{p4Active.max}</b></span></div>
+            <div className="fgr-controls"><div className="fgr-left"><div className="fgr-tipo-box"><b>Tipo de voo</b><select value={tipoVoo} onChange={e => { setTipoVoo(e.target.value as TipoVoo); updateStamp(); }} aria-label="Tipo de voo"><option value="REGULAR">Voo Regular</option><option value="INSTRUCAO">Voo de Instrução</option><option value="IFR">Voo IFR</option><option value="OVN">Voo OVN</option><option value="TECNICO">Voo Técnico (Manutenção/Produção/Recebimento/Ensaio)</option></select></div><div className="fgr-total-box">Total Geral (III + IV): Mín <b>{tgMin}</b> | Máx <b>{tgMax}</b></div></div></div>
             <div className="fgr-inner-pad">
-              {tipoVoo === "INSTRUCAO" && (
-                <SectionTable items={PARTE_IV.INSTRUCAO} section="p4" radios={p4Radios} totals={p4.in} label="a. VOO DE INSTRUÇÃO" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />
-              )}
-              {tipoVoo === "IFR" && (
-                <SectionTable items={PARTE_IV.IFR}       section="p4" radios={p4Radios} totals={p4.if} label="b. VOO IFR"          onPointerDown={handleP4PointerDown} onClick={handleP4Click} />
-              )}
-              {tipoVoo === "OVN" && (
-                <SectionTable items={PARTE_IV.OVN}       section="p4" radios={p4Radios} totals={p4.ov} label="c. VOO OVN"          onPointerDown={handleP4PointerDown} onClick={handleP4Click} />
-              )}
-              {tipoVoo === "TECNICO" && (
-                <SectionTable items={PARTE_IV.TECNICO}   section="p4" radios={p4Radios} totals={p4.te} label="d. VOO TÉCNICO"      onPointerDown={handleP4PointerDown} onClick={handleP4Click} />
-              )}
-              {tipoVoo === "REGULAR" && (
-                <div style={{padding:"16px", color:"var(--fgr-muted)", fontFamily:"var(--fgr-mono)", fontSize:"13px"}}>
-                  Nenhuma sub-seção adicional para Voo Regular.
-                </div>
-              )}
+              {tipoVoo === "INSTRUCAO" && <SectionTable items={PARTE_IV.INSTRUCAO} section="p4" radios={p4Radios} totals={p4.in} label="a. VOO DE INSTRUÇÃO" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />}
+              {tipoVoo === "IFR" && <SectionTable items={PARTE_IV.IFR} section="p4" radios={p4Radios} totals={p4.if} label="b. VOO IFR" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />}
+              {tipoVoo === "OVN" && <SectionTable items={PARTE_IV.OVN} section="p4" radios={p4Radios} totals={p4.ov} label="c. VOO OVN" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />}
+              {tipoVoo === "TECNICO" && <SectionTable items={PARTE_IV.TECNICO} section="p4" radios={p4Radios} totals={p4.te} label="d. VOO TÉCNICO" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />}
+              {tipoVoo === "REGULAR" && <div style={{padding:"16px", color:"var(--fgr-muted)", fontFamily:"var(--fgr-mono)", fontSize:"13px"}}>Nenhuma sub-seção adicional para Voo Regular.</div>}
             </div>
 
-            {/* PARTE V */}
             <div className="fgr-box" style={{margin:"10px", borderRadius:"18px"}}>
-              <div className="fgr-box-h">
-                <b>PARTE V — Cálculo do risco</b>
-                <span>Prob (Mín/Máx) = Total Geral | Risco = Prob × Gravidade</span>
-              </div>
-
+              <div className="fgr-box-h"><b>PARTE V — Cálculo do risco</b><span>Prob (Mín/Máx) = Total Geral | Risco = Prob × Gravidade</span></div>
               <div className="fgr-partv-grid">
-                {/* Gravidade */}
                 <div className="fgr-calcbox">
                   <div className="fgr-h">1. Cálculo da Gravidade</div>
                   <div className="fgr-c">
-                    <p className="fgr-small">
-                      Iniciar com <b>Valor Básico Inicial</b> (1) e somar os itens aplicáveis.
-                      <br /><b>Automático:</b> se escolher <b>Voo de Instrução</b>, marca "Voo de Instrução (+2)".
-                      Se escolher <b>OVN</b>, marca "Voo OVN (+2)".
-                    </p>
+                    <p className="fgr-small">Iniciar com <b>Valor Básico Inicial</b> (1) e somar os itens aplicáveis.<br /><b>Automático:</b> se escolher <b>Voo de Instrução</b>, marca “Voo de Instrução (+2)”. Se escolher <b>OVN</b>, marca “Voo OVN (+2)”.</p>
                     <table className="fgr-gravlist">
-                      <thead>
-                        <tr>
-                          <th className="fgr-colV">Item</th>
-                          <th className="fgr-colP">Peso</th>
-                        </tr>
-                      </thead>
+                      <thead><tr><th className="fgr-colV">Item</th><th className="fgr-colP">Peso</th></tr></thead>
                       <tbody>
-                        {GRAVIDADE.map(g => (
-                          <tr key={g.id}>
-                            {g.fixed ? (
-                              <>
-                                <td>{g.text}</td>
-                                <td className="fgr-center"><b>{g.pts}</b></td>
-                              </>
-                            ) : (
-                              <>
-                                <td>
-                                  <label className="fgr-r-inline">
-                                    <input
-                                      type="checkbox"
-                                      checked={!!effectiveGrav[g.id]}
-                                      onChange={e => { setGravidade(prev=>({...prev,[g.id]:e.target.checked})); updateStamp(); }}
-                                      disabled={!!g.autoByTipo}
-                                    />
-                                    <span>{g.text}</span>
-                                  </label>
-                                </td>
-                                <td className="fgr-center"><b>+{g.pts}</b></td>
-                              </>
-                            )}
-                          </tr>
-                        ))}
-                        <tr>
-                          <td><b>Total Gravidade</b></td>
-                          <td className="fgr-center"><b>{gravTotal}</b></td>
-                        </tr>
+                        {GRAVIDADE.map(g => <tr key={g.id}>{g.fixed ? <><td>{g.text}</td><td className="fgr-center"><b>{g.pts}</b></td></> : <><td><label className="fgr-r-inline"><input type="checkbox" checked={!!effectiveGrav[g.id]} onChange={e => { setGravidade(prev=>({...prev,[g.id]:e.target.checked})); updateStamp(); }} disabled={!!g.autoByTipo} /><span>{g.text}</span></label></td><td className="fgr-center"><b>+{g.pts}</b></td></>}</tr>)}
+                        <tr><td><b>Total Gravidade</b></td><td className="fgr-center"><b>{gravTotal}</b></td></tr>
                       </tbody>
                     </table>
                   </div>
                 </div>
-
-                {/* Risco */}
                 <div className="fgr-calcbox">
                   <div className="fgr-h">2. Cálculo do Risco</div>
                   <div className="fgr-c">
-                    <div className="fgr-calcrow">
-                      <div><b>PROBABILIDADE</b> (Máx / Mín)</div>
-                      <div className="fgr-val">Máx: <b>{tgMax}</b> | Mín: <b>{tgMin}</b></div>
-                    </div>
-                    <div className="fgr-calcrow">
-                      <div><b>GRAVIDADE</b></div>
-                      <div className="fgr-val"><b>{gravTotal}</b></div>
-                    </div>
-
-                    <div className="fgr-risk-highlight" aria-label="Risco máximo e mínimo">
-                      <div className="fgr-title">Risco (Destaque)</div>
-                      <div className="fgr-nums">
-                        <div className="fgr-boxn">Risco Mín<br /><b>{riskMin}</b></div>
-                        <div className="fgr-boxn">Risco Máx<br /><b>{riskMax}</b></div>
-                      </div>
-                    </div>
-
-                    <div style={{marginTop:"6px"}}>
-                      <b>3. Aplicação de ações de controle do risco</b>
-                      <table className="fgr-riskband">
-                        <thead>
-                          <tr>
-                            <th colSpan={2} className="fgr-center">FAIXA DE RISCO</th>
-                            <th className="fgr-center">GRAU</th>
-                            <th>Possibilidade</th>
-                            <th className="fgr-center">Decisão</th>
-                          </tr>
-                          <tr>
-                            <th className="fgr-center">Voos da Parte III</th>
-                            <th className="fgr-center">Voos da Parte III + IV</th>
-                            <th className="fgr-center"></th>
-                            <th></th>
-                            <th className="fgr-center"></th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td className="fgr-center">0 – 44</td>
-                            <td className="fgr-center">0 – 49</td>
-                            <td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip low">Baixo</span></div></td>
-                            <td>Monitorar a variação do risco durante a missão</td>
-                            <td className="fgr-center">Cmt Missão Área / PO/PI</td>
-                          </tr>
-                          <tr>
-                            <td className="fgr-center">45 – 89</td>
-                            <td className="fgr-center">50 – 94</td>
-                            <td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip med">Médio</span></div></td>
-                            <td>Ajustar para a próxima missão e monitorar a variação do risco durante a missão</td>
-                            <td className="fgr-center">Cmt SU</td>
-                          </tr>
-                          <tr>
-                            <td className="fgr-center">90 – 119</td>
-                            <td className="fgr-center">95 – 124</td>
-                            <td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip high">Alto</span></div></td>
-                            <td>Ajustar antes da missão (*)</td>
-                            <td className="fgr-center">Cmt U.Ae</td>
-                          </tr>
-                          <tr>
-                            <td className="fgr-center">&gt; de 120</td>
-                            <td className="fgr-center">&gt; de 125</td>
-                            <td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip vhigh">Muito Alto</span></div></td>
-                            <td>Adiar e replanejar (*)</td>
-                            <td className="fgr-center">Cmt U.Ae</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                      <p className="fgr-small" style={{marginTop:"6px"}}>
-                        (*) Caso o grau de risco não possa ser reajustado para valores abaixo de Alto, a decisão do prosseguimento da missão é exclusiva do Cmt OM.
-                      </p>
-                      <div className="fgr-calcrow" style={{marginTop:"8px"}}>
-                        <div><b>Grau sugerido (pelo Risco Máx)</b></div>
-                        <div className="fgr-val">
-                          <b><span className={`fgr-chip ${grade.cls}`}>{grade.label}</span> (Risco Máx = {riskMax})</b>
-                        </div>
-                      </div>
-                    </div>
+                    <div className="fgr-calcrow"><div><b>PROBABILIDADE</b> (Máx / Mín)</div><div className="fgr-val">Máx: <b>{tgMax}</b> | Mín: <b>{tgMin}</b></div></div>
+                    <div className="fgr-calcrow"><div><b>GRAVIDADE</b></div><div className="fgr-val"><b>{gravTotal}</b></div></div>
+                    <div className="fgr-risk-highlight" aria-label="Risco máximo e mínimo"><div className="fgr-title">Risco (Destaque)</div><div className="fgr-nums"><div className="fgr-boxn">Risco Mín<br /><b>{riskMin}</b></div><div className="fgr-boxn">Risco Máx<br /><b>{riskMax}</b></div></div></div>
+                    <div style={{marginTop:"6px"}}><b>3. Aplicação de ações de controle do risco</b><table className="fgr-riskband"><thead><tr><th colSpan={2} className="fgr-center">FAIXA DE RISCO</th><th className="fgr-center">GRAU</th><th>Possibilidade</th><th className="fgr-center">Decisão</th></tr><tr><th className="fgr-center">Voos da Parte III</th><th className="fgr-center">Voos da Parte III + IV</th><th className="fgr-center"></th><th></th><th className="fgr-center"></th></tr></thead><tbody><tr><td className="fgr-center">0 – 44</td><td className="fgr-center">0 – 49</td><td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip low">Baixo</span></div></td><td>Monitorar a variação do risco durante a missão</td><td className="fgr-center">Cmt Missão Área / PO/PI</td></tr><tr><td className="fgr-center">45 – 89</td><td className="fgr-center">50 – 94</td><td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip med">Médio</span></div></td><td>Ajustar para a próxima missão e monitorar a variação do risco durante a missão</td><td className="fgr-center">Cmt SU</td></tr><tr><td className="fgr-center">90 – 119</td><td className="fgr-center">95 – 124</td><td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip high">Alto</span></div></td><td>Ajustar antes da missão (*)</td><td className="fgr-center">Cmt U.Ae</td></tr><tr><td className="fgr-center">&gt; de 120</td><td className="fgr-center">&gt; de 125</td><td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip vhigh">Muito Alto</span></div></td><td>Adiar e replanejar (*)</td><td className="fgr-center">Cmt U.Ae</td></tr></tbody></table><p className="fgr-small" style={{marginTop:"6px"}}>(*) Caso o grau de risco não possa ser reajustado para valores abaixo de Alto, a decisão do prosseguimento da missão é exclusiva do Cmt OM.</p><div className="fgr-calcrow" style={{marginTop:"8px"}}><div><b>Grau sugerido (pelo Risco Máx)</b></div><div className="fgr-val"><b><span className={`fgr-chip ${grade.cls}`}>{grade.label}</span> (Risco Máx = {riskMax})</b></div></div></div>
                   </div>
                 </div>
               </div>
-
-              {/* Mitigation */}
-              <div style={{padding:"10px"}}>
-                <b>4. Ações da tripulação para gerenciar os potenciais de risco presentes:</b>
-                <textarea
-                  value={mitigation}
-                  onChange={e => setMitigation(e.target.value)}
-                  placeholder="Descreva aqui as ações/medidas de mitigação..."
-                  style={{marginTop:"8px"}}
-                />
-              </div>
+              <div style={{padding:"10px"}}><b>4. Ações da tripulação para gerenciar os potenciais de risco presentes:</b><textarea value={mitigation} onChange={e => setMitigation(e.target.value)} placeholder="Descreva aqui as ações/medidas de mitigação..." style={{marginTop:"8px"}} /></div>
             </div>
           </div>
         </div>
 
-        {/* Bottom actions */}
         <div className="fgr-bottom-actions">
           <button className="fgr-btn-primary" type="button" onClick={() => window.print()}>Salvar em PDF</button>
           <button type="button" onClick={handleReset}>Zerar tudo</button>
         </div>
-
       </div>
     </div>
   );
