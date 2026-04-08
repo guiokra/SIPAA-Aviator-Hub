@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "SIPAA 2º BAvEx"
+version = "1.0.0"
+id = "artifacts/sipaa-2bavex"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23258
+
+[services.development]
+run = "pnpm --filter @workspace/sipaa-2bavex run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sipaa-2bavex", "run", "build" ]
+publicDir = "artifacts/sipaa-2bavex/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23258"
+BASE_PATH = "/"
