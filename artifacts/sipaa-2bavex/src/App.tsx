@@ -18,6 +18,7 @@ import MementoMeteo from "@/pages/memento-meteo";
 import FaunaAerodromos from "@/pages/fauna-aerodromos";
 import NormasCavex from "@/pages/normas-cavex";
 import PlanejeVoo from "@/pages/planeje-voo";
+import Admin from "@/pages/admin";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +39,7 @@ function Router() {
           <Route path="/fauna-aerodromos" component={FaunaAerodromos} />
           <Route path="/normas-cavex" component={NormasCavex} />
           <Route path="/planeje-voo" component={PlanejeVoo} />
+          <Route path="/admin" component={Admin} />
           <Route component={NotFound} />
         </Switch>
       </main>

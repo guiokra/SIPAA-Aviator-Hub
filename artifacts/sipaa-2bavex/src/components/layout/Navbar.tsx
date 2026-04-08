@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X, ShieldAlert, Plane } from "lucide-react";
+import { Menu, X, ShieldAlert, Lock } from "lucide-react";
 import { useState } from "react";
 
 const navItems = [
@@ -15,6 +15,7 @@ const navItems = [
   { href: "/fauna-aerodromos", label: "Reporte Fauna" },
   { href: "/normas-cavex", label: "Normas CAvEx" },
   { href: "/planeje-voo", label: "Planeje seu Voo" },
+  { href: "/admin", label: "Admin", icon: true },
 ];
 
 export function Navbar() {
@@ -42,18 +43,34 @@ export function Navbar() {
         {/* Desktop Nav */}
         <nav className="hidden lg:flex items-center gap-1 overflow-x-auto no-scrollbar mask-edges pb-1 -mb-1">
           {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              data-testid={`link-nav-${item.href.replace("/", "") || "home"}`}
-              className={`px-3 py-2 text-sm font-medium whitespace-nowrap rounded-md transition-colors ${
-                location === item.href
-                  ? "bg-accent/10 text-accent"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-              }`}
-            >
-              {item.label}
-            </Link>
+            item.icon ? (
+              <Link
+                key={item.href}
+                href={item.href}
+                data-testid="link-nav-admin"
+                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold whitespace-nowrap rounded-md transition-colors ml-1 ${
+                  location === item.href
+                    ? "bg-primary/20 text-primary"
+                    : "text-primary/70 hover:text-primary hover:bg-primary/10 border border-primary/20"
+                }`}
+              >
+                <Lock className="w-3.5 h-3.5" />
+                {item.label}
+              </Link>
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                data-testid={`link-nav-${item.href.replace("/", "") || "home"}`}
+                className={`px-3 py-2 text-sm font-medium whitespace-nowrap rounded-md transition-colors ${
+                  location === item.href
+                    ? "bg-accent/10 text-accent"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                }`}
+              >
+                {item.label}
+              </Link>
+            )
           ))}
         </nav>
 
@@ -71,18 +88,34 @@ export function Navbar() {
       {isMobileMenuOpen && (
         <div className="lg:hidden absolute top-16 left-0 w-full bg-background border-b border-border py-4 px-4 flex flex-col gap-2 shadow-xl">
           {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              data-testid={`link-mobile-nav-${item.href.replace("/", "") || "home"}`}
-              className={`px-4 py-3 text-base font-medium rounded-md transition-colors ${
-                location === item.href
-                  ? "bg-accent/10 text-accent border-l-2 border-accent"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-              }`}
-            >
-              {item.label}
-            </Link>
+            item.icon ? (
+              <Link
+                key={item.href}
+                href={item.href}
+                data-testid="link-mobile-nav-admin"
+                className={`flex items-center gap-2 px-4 py-3 text-base font-semibold rounded-md transition-colors mt-1 ${
+                  location === item.href
+                    ? "bg-primary/20 text-primary border-l-2 border-primary"
+                    : "text-primary/80 hover:text-primary hover:bg-primary/10 border border-primary/20"
+                }`}
+              >
+                <Lock className="w-4 h-4" />
+                {item.label}
+              </Link>
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                data-testid={`link-mobile-nav-${item.href.replace("/", "") || "home"}`}
+                className={`px-4 py-3 text-base font-medium rounded-md transition-colors ${
+                  location === item.href
+                    ? "bg-accent/10 text-accent border-l-2 border-accent"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                }`}
+              >
+                {item.label}
+              </Link>
+            )
           ))}
         </div>
       )}
