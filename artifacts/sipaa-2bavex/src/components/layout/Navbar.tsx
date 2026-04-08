@@ -40,43 +40,9 @@ export function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1 overflow-x-auto no-scrollbar mask-edges pb-1 -mb-1 max-w-full">
-          {navItems.map((item) => (
-            item.icon ? (
-              <Link
-                key={item.href}
-                href={item.href}
-                data-testid="link-nav-admin"
-                className={`flex items-center gap-1.5 px-3 py-2 text-sm font-semibold whitespace-nowrap rounded-md transition-colors ml-1 ${
-                  location === item.href
-                    ? "bg-primary/20 text-primary"
-                    : "text-primary/70 hover:text-primary hover:bg-primary/10 border border-primary/20"
-                }`}
-              >
-                <Lock className="w-3.5 h-3.5" />
-                {item.label}
-              </Link>
-            ) : (
-              <Link
-                key={item.href}
-                href={item.href}
-                data-testid={`link-nav-${item.href.replace("/", "") || "home"}`}
-                className={`px-3 py-2 text-sm font-medium whitespace-nowrap rounded-md transition-colors ${
-                  location === item.href
-                    ? "bg-accent/10 text-accent"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-                }`}
-              >
-                {item.label}
-              </Link>
-            )
-          ))}
-        </nav>
-
         {/* Mobile Menu Toggle */}
         <button
-          className="lg:hidden p-2 text-muted-foreground hover:text-foreground focus:outline-none"
+          className="p-2 text-muted-foreground hover:text-foreground focus:outline-none"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           data-testid="btn-mobile-menu"
         >
@@ -86,7 +52,7 @@ export function Navbar() {
 
       {/* Mobile Nav */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden absolute top-16 left-0 w-full bg-background border-b border-border py-4 px-4 flex flex-col gap-2 shadow-xl">
+        <div className="absolute top-16 left-0 w-full bg-background border-b border-border py-4 px-4 flex flex-col gap-2 shadow-xl z-50">
           {navItems.map((item) => (
             item.icon ? (
               <Link
