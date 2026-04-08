@@ -221,6 +221,13 @@
 
 .fgr-optcell .fgr-r:hover { background: var(--fgr-surface-3); }
 .fgr-r input { width: 18px; height: 18px; accent-color: var(--fgr-accent); }
+.fgr-r input:checked {
+  accent-color: var(--fgr-accent);
+}
+.fgr-r input:checked + .fgr-val {
+  color: var(--fgr-accent);
+  font-weight: 900;
+}
 .fgr-r .fgr-val { font-size: 12px; line-height: 1; font-weight: 800; }
 
 .fgr-tagS { color: var(--fgr-ok); }
@@ -242,6 +249,11 @@
 
 .fgr-question-row.is-answered .fgr-optcell .fgr-r {
   background: rgba(37,99,235,.08);
+}
+
+.fgr-question-row .fgr-optcell .fgr-r:has(input:checked) {
+  background: rgba(37,99,235,.16);
+  box-shadow: inset 0 0 0 1px rgba(37,99,235,.28);
 }
 
 .fgr-section-total {
