@@ -670,6 +670,7 @@ export default function Fgr() {
       const filename = `${header.data || getToday()}_${safeMissao}.pdf`;
       await uploadFgr({ filename, missao: header.missao, data: header.data || getToday(), pdfBase64 });
       setSendMsg({ ok: true, text: `FGR enviado com sucesso: ${filename}` });
+      window.open(`/api/fgr/files/${encodeURIComponent(filename)}`, "_blank", "noopener,noreferrer");
     } catch (err) {
       console.error(err);
       setSendMsg({ ok: false, text: "Erro ao enviar FGR. Verifique a conexão com o servidor." });
@@ -767,7 +768,9 @@ export default function Fgr() {
           >
             {sending ? "Enviando…" : "Enviar FGR"}
           </button>
-          <button className="fgr-btn-primary" type="button" onClick={() => window.print()}>Salvar em PDF</button>
+          <button className="fgr-btn-primary" type="button" onClick={handleSendFgr} disabled={sending} style={{ opacity: sending ? 0.7 : 1, minWidth: 140 }}>
+            {sending ? "Gerando..." : "Ver em PDF"}
+          </button>
           {sendMsg && (
             <span style={{
               fontSize: 12, fontWeight: 600,
