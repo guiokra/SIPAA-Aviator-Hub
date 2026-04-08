@@ -1,0 +1,27 @@
+Há um bug no componente de seleção das bolinhas: quando clico em uma opção, o estado interno até parece mudar, mas o indicador visual azul só aparece depois que clico no item seguinte. Corrija isso para que a bolinha selecionada fique azul imediatamente no mesmo clique, sem depender de interação posterior.
+
+Objetivo:
+- A opção clicada deve atualizar o visual instantaneamente.
+- A bolinha azul deve aparecer no mesmo momento do clique.
+- O usuário precisa ver imediatamente qual item foi selecionado.
+- Apenas uma opção por linha/pergunta pode ficar marcada.
+- O restante do layout deve permanecer igual.
+
+Verifique e corrija principalmente estes pontos:
+1. Se o componente estiver usando React, garanta que o radio seja controlado corretamente com `checked={valorAtual === opcao}` e `onChange`, e não apenas `defaultChecked`.
+2. Não dependa de `onBlur`, clique em outro item, re-render externo ou atualização tardia para aplicar a classe visual.
+3. Garanta que a classe de selecionado seja aplicada com base no estado atual da própria linha, no mesmo render.
+4. Se estiver usando array de respostas, atualize o estado de forma imutável, criando novo objeto/array, sem mutar o estado anterior.
+5. Verifique se não há uso incorreto de índice como `key` causando atraso visual ou reciclagem errada do componente.
+6. Se houver componente customizado no lugar de `input type="radio"`, mantenha o input sincronizado com o estado visual.
+7. Corrija qualquer problema de foco, overlay, atraso de render ou CSS que faça o estilo `:checked` aparecer apenas depois.
+8. Se necessário, substitua `onClick` por `onChange` no radio para garantir atualização consistente.
+9. Garanta compatibilidade com Android e iPhone/Safari.
+
+Implementação esperada:
+- Cada linha deve ler seu valor atual do estado global/local.
+- Ao clicar em uma opção, atualizar imediatamente o estado daquela linha.
+- A bolinha marcada deve receber borda azul, halo suave e centro azul no mesmo clique.
+- Não altere a lógica de pontuação nem os nomes dos campos.
+
+Depois de corrigir, revise todo o componente para garantir que nenhuma seleção dependa de clicar no próximo item para aparecer visualmente.

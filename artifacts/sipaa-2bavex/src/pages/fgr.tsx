@@ -148,10 +148,10 @@ interface RadioRowProps {
   section: string;
   current: RadioVal | null;
   onPointerDown: (itemId: string, val: RadioVal) => void;
-  onClick: (itemId: string, val: RadioVal) => void;
+  onChange: (itemId: string, val: RadioVal) => void;
 }
 
-const RadioRow = memo(function RadioRow({ item, section, current, onPointerDown, onClick }: RadioRowProps) {
+const RadioRow = memo(function RadioRow({ item, section, current, onPointerDown, onChange }: RadioRowProps) {
   const answered = current !== null;
   return (
     <tr className={`fgr-question-row${answered ? " is-answered" : ""}`}>
@@ -166,8 +166,7 @@ const RadioRow = memo(function RadioRow({ item, section, current, onPointerDown,
               checked={current === v}
               className="fgr-radio-input"
               onPointerDown={() => onPointerDown(item.id, v)}
-              onClick={(e) => { e.preventDefault(); onClick(item.id, v); }}
-              onChange={() => {}}
+              onChange={() => onChange(item.id, v)}
             />
             <span className="fgr-val">{item.w[v]}</span>
           </label>
@@ -184,10 +183,10 @@ interface SectionTableProps {
   totals: { min: number; max: number };
   label: string;
   onPointerDown: (itemId: string, val: RadioVal) => void;
-  onClick: (itemId: string, val: RadioVal) => void;
+  onChange: (itemId: string, val: RadioVal) => void;
 }
 
-const SectionTable = memo(function SectionTable({ items, section, radios, totals, label, onPointerDown, onClick }: SectionTableProps) {
+const SectionTable = memo(function SectionTable({ items, section, radios, totals, label, onPointerDown, onChange }: SectionTableProps) {
   return (
     <div className="fgr-box">
       <div className="fgr-box-h">
@@ -211,7 +210,7 @@ const SectionTable = memo(function SectionTable({ items, section, radios, totals
               section={section}
               current={radios[it.id] ?? null}
               onPointerDown={onPointerDown}
-              onClick={onClick}
+              onChange={onChange}
             />
           ))}
         </tbody>
@@ -274,7 +273,7 @@ export default function Fgr() {
     wasCheckedRef.current[`p3_${itemId}`] = (p3Radios[itemId] === val);
   }, [p3Radios]);
 
-  const handleP3Click = useCallback((itemId: string, val: RadioVal) => {
+  const handleP3Change = useCallback((itemId: string, val: RadioVal) => {
     const key = `p3_${itemId}`;
     setP3Radios(prev => ({ ...prev, [itemId]: wasCheckedRef.current[key] ? null : val }));
     wasCheckedRef.current[key] = false;
@@ -285,7 +284,7 @@ export default function Fgr() {
     wasCheckedRef.current[`p4_${itemId}`] = (p4Radios[itemId] === val);
   }, [p4Radios]);
 
-  const handleP4Click = useCallback((itemId: string, val: RadioVal) => {
+  const handleP4Change = useCallback((itemId: string, val: RadioVal) => {
     const key = `p4_${itemId}`;
     setP4Radios(prev => ({ ...prev, [itemId]: wasCheckedRef.current[key] ? null : val }));
     wasCheckedRef.current[key] = false;
@@ -337,11 +336,11 @@ export default function Fgr() {
           <div className="fgr-box">
             <div className="fgr-box-h"><b>PARTE III — Gestão (S / N / DESC)</b><span>Total Parte III: Mín <b>{p3Total.min}</b> | Máx <b>{p3Total.max}</b></span></div>
             <div className="fgr-inner-pad">
-              <SectionTable items={PARTE_III.RH} section="p3" radios={p3Radios} totals={p3.rh} label="a. RECURSOS HUMANOS" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
-              <SectionTable items={PARTE_III.METEOROLOGIA} section="p3" radios={p3Radios} totals={p3.me} label="b. METEOROLOGIA" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
-              <SectionTable items={PARTE_III.MATERIAL} section="p3" radios={p3Radios} totals={p3.ma} label="c. MATERIAL" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
-              <SectionTable items={PARTE_III.MISSAO} section="p3" radios={p3Radios} totals={p3.mi} label="d. MISSÃO" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
-              <SectionTable items={PARTE_III.ORG} section="p3" radios={p3Radios} totals={p3.or} label="e. ORGANIZAÇÃO" onPointerDown={handleP3PointerDown} onClick={handleP3Click} />
+              <SectionTable items={PARTE_III.RH} section="p3" radios={p3Radios} totals={p3.rh} label="a. RECURSOS HUMANOS" onPointerDown={handleP3PointerDown} onChange={handleP3Change} />
+              <SectionTable items={PARTE_III.METEOROLOGIA} section="p3" radios={p3Radios} totals={p3.me} label="b. METEOROLOGIA" onPointerDown={handleP3PointerDown} onChange={handleP3Change} />
+              <SectionTable items={PARTE_III.MATERIAL} section="p3" radios={p3Radios} totals={p3.ma} label="c. MATERIAL" onPointerDown={handleP3PointerDown} onChange={handleP3Change} />
+              <SectionTable items={PARTE_III.MISSAO} section="p3" radios={p3Radios} totals={p3.mi} label="d. MISSÃO" onPointerDown={handleP3PointerDown} onChange={handleP3Change} />
+              <SectionTable items={PARTE_III.ORG} section="p3" radios={p3Radios} totals={p3.or} label="e. ORGANIZAÇÃO" onPointerDown={handleP3PointerDown} onChange={handleP3Change} />
             </div>
           </div>
 
@@ -349,10 +348,10 @@ export default function Fgr() {
             <div className="fgr-box-h"><b>PARTE IV — Tipo de voo</b><span>Total Parte IV: Mín <b>{p4Active.min}</b> | Máx <b>{p4Active.max}</b></span></div>
             <div className="fgr-controls"><div className="fgr-left"><div className="fgr-tipo-box"><b>Tipo de voo</b><select value={tipoVoo} onChange={e => { setTipoVoo(e.target.value as TipoVoo); updateStamp(); }} aria-label="Tipo de voo"><option value="REGULAR">Voo Regular</option><option value="INSTRUCAO">Voo de Instrução</option><option value="IFR">Voo IFR</option><option value="OVN">Voo OVN</option><option value="TECNICO">Voo Técnico (Manutenção/Produção/Recebimento/Ensaio)</option></select></div><div className="fgr-total-box">Total Geral (III + IV): Mín <b>{tgMin}</b> | Máx <b>{tgMax}</b></div></div></div>
             <div className="fgr-inner-pad">
-              {tipoVoo === "INSTRUCAO" && <SectionTable items={PARTE_IV.INSTRUCAO} section="p4" radios={p4Radios} totals={p4.in} label="a. VOO DE INSTRUÇÃO" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />}
-              {tipoVoo === "IFR" && <SectionTable items={PARTE_IV.IFR} section="p4" radios={p4Radios} totals={p4.if} label="b. VOO IFR" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />}
-              {tipoVoo === "OVN" && <SectionTable items={PARTE_IV.OVN} section="p4" radios={p4Radios} totals={p4.ov} label="c. VOO OVN" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />}
-              {tipoVoo === "TECNICO" && <SectionTable items={PARTE_IV.TECNICO} section="p4" radios={p4Radios} totals={p4.te} label="d. VOO TÉCNICO" onPointerDown={handleP4PointerDown} onClick={handleP4Click} />}
+              {tipoVoo === "INSTRUCAO" && <SectionTable items={PARTE_IV.INSTRUCAO} section="p4" radios={p4Radios} totals={p4.in} label="a. VOO DE INSTRUÇÃO" onPointerDown={handleP4PointerDown} onChange={handleP4Change} />}
+              {tipoVoo === "IFR" && <SectionTable items={PARTE_IV.IFR} section="p4" radios={p4Radios} totals={p4.if} label="b. VOO IFR" onPointerDown={handleP4PointerDown} onChange={handleP4Change} />}
+              {tipoVoo === "OVN" && <SectionTable items={PARTE_IV.OVN} section="p4" radios={p4Radios} totals={p4.ov} label="c. VOO OVN" onPointerDown={handleP4PointerDown} onChange={handleP4Change} />}
+              {tipoVoo === "TECNICO" && <SectionTable items={PARTE_IV.TECNICO} section="p4" radios={p4Radios} totals={p4.te} label="d. VOO TÉCNICO" onPointerDown={handleP4PointerDown} onChange={handleP4Change} />}
               {tipoVoo === "REGULAR" && <div style={{padding:"16px", color:"var(--fgr-muted)", fontFamily:"var(--fgr-mono)", fontSize:"13px"}}>Nenhuma sub-seção adicional para Voo Regular.</div>}
             </div>
 
