@@ -303,7 +303,8 @@ export default function Fgr() {
   }
 
   function handleOpenPDF() {
-    window.print();
+    const printWindow = window.open(window.location.href, "_blank", "noopener,noreferrer");
+    if (printWindow) printWindow.focus();
   }
 
   return (
@@ -325,7 +326,7 @@ export default function Fgr() {
               <tr><td><div className="fgr-hdr-lab">Local:</div></td><td><input className="fgr-hdr-inp" value={header.local} onChange={e => { setHeader(h=>({...h,local:e.target.value})); updateStamp(); }} placeholder="Digite o local..." /></td></tr>
               <tr><td><div className="fgr-hdr-lab">Data:</div></td><td><input type="date" className="fgr-hdr-inp" value={header.data} onChange={e => { setHeader(h=>({...h,data:e.target.value})); updateStamp(); }} /></td></tr>
               <tr><td><div className="fgr-hdr-lab">Preenchido por:</div></td><td><input className="fgr-hdr-inp" value={header.preenchidoPor} onChange={e => { setHeader(h=>({...h,preenchidoPor:e.target.value})); updateStamp(); }} placeholder="Nome..." /></td></tr>
-              <tr><td><div className="fgr-hdr-lab">Função:</div></td><td><div className="fgr-fn-wrap" role="radiogroup" aria-label="Função">{["PI","PO","PB"].map(fn => <label key={fn}><input type="radio" name="hdrFuncao" value={fn} checked={header.funcao===fn} onChange={() => { setHeader(h=>({...h,funcao:fn})); updateStamp(); }} />{fn}</label>)}</div></td></tr>
+              <tr><td><div className="fgr-hdr-lab">Função:</div></td><td><div className="fgr-fn-wrap" role="radiogroup" aria-label="Função">{"PI,PO,PB".split(",").map(fn => <label key={fn}><input type="radio" name="hdrFuncao" value={fn} checked={header.funcao===fn} onChange={() => { setHeader(h=>({...h,funcao:fn})); updateStamp(); }} />{fn}</label>)}</div></td></tr>
               <tr><td><div className="fgr-hdr-lab">Trigramas da Tripulação (ANV Líder):</div></td><td><input className="fgr-hdr-inp" value={header.trigrama} onChange={e => { setHeader(h=>({...h,trigrama:e.target.value})); updateStamp(); }} placeholder="Ex.: ABC/DEF/GHI/JKL" /></td></tr>
             </tbody>
           </table>
@@ -373,7 +374,7 @@ export default function Fgr() {
                 <div className="fgr-calcbox">
                   <div className="fgr-h">2. Cálculo do Risco</div>
                   <div className="fgr-c">
-                    <div className="fgr-calcrow"><div><b>PROBABILIDADE</b> (Máx / Mín)</div><div className="fgr-val">Máx: <b>{tgMax}</b> | Mín: <b>{tgMin}</b></div></div>
+                    <div className="fgr-calcrow"><div><b>PROBABILIDADE</b> (Mín / Máx)</div><div className="fgr-val">Mín: <b>{tgMin}</b> | Máx: <b>{tgMax}</b></div></div>
                     <div className="fgr-calcrow"><div><b>GRAVIDADE</b></div><div className="fgr-val"><b>{gravTotal}</b></div></div>
                     <div className="fgr-risk-highlight" aria-label="Risco máximo e mínimo"><div className="fgr-title">Risco (Destaque)</div><div className="fgr-nums"><div className="fgr-boxn">Risco Mín<br /><b>{riskMin}</b></div><div className="fgr-boxn">Risco Máx<br /><b>{riskMax}</b></div></div></div>
                     <div style={{marginTop:"6px"}}><b>3. Aplicação de ações de controle do risco</b><table className="fgr-riskband"><thead><tr><th colSpan={2} className="fgr-center">FAIXA DE RISCO</th><th className="fgr-center">GRAU</th><th>Possibilidade</th><th className="fgr-center">Decisão</th></tr><tr><th className="fgr-center">Voos da Parte III</th><th className="fgr-center">Voos da Parte III + IV</th><th className="fgr-center"></th><th></th><th className="fgr-center"></th></tr></thead><tbody><tr><td className="fgr-center">0 – 44</td><td className="fgr-center">0 – 49</td><td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip low">Baixo</span></div></td><td>Monitorar a variação do risco durante a missão</td><td className="fgr-center">Cmt Missão Área / PO/PI</td></tr><tr><td className="fgr-center">45 – 89</td><td className="fgr-center">50 – 94</td><td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip med">Médio</span></div></td><td>Ajustar para a próxima missão e monitorar a variação do risco durante a missão</td><td className="fgr-center">Cmt SU</td></tr><tr><td className="fgr-center">90 – 119</td><td className="fgr-center">95 – 124</td><td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip high">Alto</span></div></td><td>Ajustar antes da missão (*)</td><td className="fgr-center">Cmt U.Ae</td></tr><tr><td className="fgr-center">&gt; de 120</td><td className="fgr-center">&gt; de 125</td><td className="fgr-center"><div className="fgr-chip-wrap"><span className="fgr-chip vhigh">Muito Alto</span></div></td><td>Adiar e replanejar (*)</td><td className="fgr-center">Cmt U.Ae</td></tr></tbody></table><p className="fgr-small" style={{marginTop:"6px"}}>(*) Caso o grau de risco não possa ser reajustado para valores abaixo de Alto, a decisão do prosseguimento da missão é exclusiva do Cmt OM.</p><div className="fgr-calcrow" style={{marginTop:"8px"}}><div><b>Grau sugerido (pelo Risco Máx)</b></div><div className="fgr-val"><b><span className={`fgr-chip ${grade.cls}`}>{grade.label}</span> (Risco Máx = {riskMax})</b></div></div></div>
