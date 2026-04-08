@@ -1,7 +1,4 @@
 import { useState, useCallback, useRef, memo } from "react";
-import { jsPDF } from "jspdf";
-import html2canvas from "html2canvas";
-import { saveFgr } from "@/lib/fgr-storage";
 import "../styles/fgr.css";
 
 type RadioVal = "S" | "N" | "D";
@@ -240,10 +237,7 @@ export default function Fgr() {
   const [gravidade, setGravidade] = useState<Record<string, boolean>>({});
   const [mitigation, setMitigation] = useState("");
   const [stamp, setStamp] = useState(formatStamp);
-  const [sending, setSending] = useState(false);
-  const [sendMsg, setSendMsg] = useState<{ok: boolean; text: string} | null>(null);
   const wasCheckedRef = useRef<Record<string, boolean>>({});
-  const sheetRef = useRef<HTMLDivElement>(null);
   const updateStamp = useCallback(() => setStamp(formatStamp()), []);
 
   const p3 = {
@@ -308,58 +302,9 @@ export default function Fgr() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function handleSendFgr() {
-    const el = sheetRef.current;
-    if (!el) return;
-    setSending(true);
-    setSendMsg(null);
-    try {
-      const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#fff" });
-      const imgData = canvas.toDataURL("image/jpeg", 0.92);
-      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const pageW = pdf.internal.pageSize.getWidth();
-      const pageH = pdf.internal.pageSize.getHeight();
-      const ratio = canvas.height / canvas.width;
-      const imgH = pageW * ratio;
-      let posY = 0;
-      let remaining = imgH;
-      while (remaining > 0) {
-        const srcY = posY / imgH * canvas.height;
-        const sliceH = Math.min(pageH / imgH * canvas.height, canvas.height - srcY);
-        const sliceCanvas = document.createElement("canvas");
-        sliceCanvas.width = canvas.width;
-        sliceCanvas.height = sliceH;
-        const ctx = sliceCanvas.getContext("2d")!;
-        ctx.drawImage(canvas, 0, srcY, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
-        const sliceData = sliceCanvas.toDataURL("image/jpeg", 0.92);
-        if (posY > 0) pdf.addPage();
-        pdf.addImage(sliceData, "JPEG", 0, 0, pageW, Math.min(pageH, remaining));
-        posY += pageH;
-        remaining -= pageH;
-      }
-      const blob = pdf.output("blob");
-      const safeMissao = (header.missao || "SEM_MISSAO").replace(/[^a-zA-Z0-9À-ÿ _-]/g, "").trim().replace(/\s+/g, "_").toUpperCase().slice(0, 40);
-      const filename = `${header.data || getToday()}_${safeMissao}.pdf`;
-      await saveFgr({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2)}`,
-        filename,
-        missao: header.missao,
-        data: header.data || getToday(),
-        sentAt: Date.now(),
-        blob,
-      });
-      setSendMsg({ ok: true, text: `FGR salvo com sucesso: ${filename}` });
-    } catch (err) {
-      console.error(err);
-      setSendMsg({ ok: false, text: "Erro ao gerar o PDF. Tente novamente." });
-    } finally {
-      setSending(false);
-    }
-  }
-
   return (
     <div className="fgr-wrapper">
-      <div className="fgr-sheet" ref={sheetRef}>
+      <div className="fgr-sheet">
         <div className="fgr-topbar">
           <div>
             <h1>Painel de Gerenciamento de Risco de Voo</h1>
@@ -437,15 +382,8 @@ export default function Fgr() {
         </div>
 
         <div className="fgr-bottom-actions">
-          <button className="fgr-btn-primary" type="button" onClick={handleSendFgr} disabled={sending} style={{ opacity: sending ? 0.7 : 1, minWidth: 130 }}>
-            {sending ? "Gerando PDF…" : "Enviar FGR"}
-          </button>
+          <button className="fgr-btn-primary" type="button" onClick={() => window.print()}>Enviar FGR</button>
           <button className="fgr-btn-primary" type="button" onClick={() => window.print()}>Salvar em PDF</button>
-          {sendMsg && (
-            <span style={{ fontSize: 12, fontWeight: 600, color: sendMsg.ok ? "#15803d" : "#dc2626", background: sendMsg.ok ? "#f0fdf4" : "#fef2f2", border: `1px solid ${sendMsg.ok ? "#bbf7d0" : "#fecaca"}`, borderRadius: 8, padding: "6px 12px", whiteSpace: "nowrap" }}>
-              {sendMsg.text}
-            </span>
-          )}
           <button type="button" onClick={handleReset}>Zerar tudo</button>
         </div>
       </div>
