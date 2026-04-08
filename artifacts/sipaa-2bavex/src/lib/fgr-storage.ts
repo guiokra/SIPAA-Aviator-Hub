@@ -29,3 +29,10 @@ export async function listFgrs(): Promise<FgrRecord[]> {
 export function getFgrUrl(filename: string): string {
   return `/api/fgr/files/${encodeURIComponent(filename)}`;
 }
+
+export async function deleteFgr(filename: string): Promise<void> {
+  const res = await fetch(`/api/fgr/files/${encodeURIComponent(filename)}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error("Falha ao excluir FGR");
+}

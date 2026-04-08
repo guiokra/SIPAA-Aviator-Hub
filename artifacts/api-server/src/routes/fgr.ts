@@ -50,4 +50,14 @@ router.post("/fgr/upload", async (req, res) => {
   res.status(201).json({ id: item.id, filename: item.filename });
 });
 
+router.delete("/fgr/files/:filename", (req, res) => {
+  const index = store.__fgrStore!.findIndex((item) => item.filename === req.params.filename);
+  if (index === -1) {
+    res.status(404).json({ error: "Arquivo não encontrado" });
+    return;
+  }
+  const [removed] = store.__fgrStore!.splice(index, 1);
+  res.json({ id: removed.id, filename: removed.filename });
+});
+
 export default router;
