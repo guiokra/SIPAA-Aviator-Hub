@@ -179,7 +179,7 @@ function buildFgrPdf(d: PdfData): jsPDF {
   pdf.text("SIPAA 2\xBA BAvEx", M, 8);
   pdf.setFontSize(9);
   pdf.setTextColor(200, 200, 200);
-  pdf.text("Painel de Gerenciamento de Risco de Voo", M, 14);
+  pdf.text("FORMULÁRIO DE GERENCIAMENTO DE RISCO", M, 14);
   pdf.setFontSize(8);
   pdf.text(new Date().toLocaleString("pt-BR"), W - M, 14, { align: "right" });
 
@@ -482,7 +482,7 @@ function buildFgrPdf(d: PdfData): jsPDF {
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(7);
     pdf.setTextColor(150, 160, 180);
-    pdf.text("SIPAA 2\xBA BAvEx — Painel de Gerenciamento de Risco de Voo — CONFIDENCIAL", M, 293);
+    pdf.text("SIPAA 2\xBA BAvEx — FORMULÁRIO DE GERENCIAMENTO DE RISCO — CONFIDENCIAL", M, 293);
     pdf.text(`Pág. ${p} / ${totalPages}`, W - M, 293, { align: "right" });
   }
 
@@ -684,8 +684,7 @@ export default function Fgr() {
       <div className="fgr-sheet">
         <div className="fgr-topbar">
           <div>
-            <h1>Painel de Gerenciamento de Risco de Voo</h1>
-            <p className="fgr-sub">Layout profissional mantendo as funções do arquivo original: cabeçalho da missão, Partes III e IV com pontuação automática, cálculo de gravidade, risco mínimo/máximo e área de mitigação.</p>
+            <h1>FORMULÁRIO DE GERENCIAMENTO DE RISCO</h1>
           </div>
           <div className="fgr-pill"><span>Atualizado:</span><b>{stamp}</b></div>
         </div>
