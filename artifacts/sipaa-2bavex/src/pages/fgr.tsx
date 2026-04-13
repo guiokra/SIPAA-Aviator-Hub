@@ -684,8 +684,7 @@ export default function Fgr() {
       <div className="fgr-sheet">
         <div className="fgr-topbar">
           <div>
-            <h1>Painel de Gerenciamento de Risco de Voo</h1>
-            <p className="fgr-sub">Layout profissional mantendo as funções do arquivo original: cabeçalho da missão, Partes III e IV com pontuação automática, cálculo de gravidade, risco mínimo/máximo e área de mitigação.</p>
+            <h1>FORMULÁRIO DE GERENCIAMENTO DE RISCO</h1>
           </div>
           <div className="fgr-pill"><span>Atualizado:</span><b>{stamp}</b></div>
         </div>
