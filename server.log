@@ -1,0 +1,12 @@
+[02:14:35.262] [32mINFO[39m (79097): [36mServer listening[39m
+    [35mport[39m: 8080
+[02:15:52.955] [32mINFO[39m (79097): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 1,
+      "method": "POST",
+      "url": "/api/relprev/upload"
+    }
+    [35mres[39m: {
+      "statusCode": 201
+    }
+    [35mresponseTime[39m: 14
