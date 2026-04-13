@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import heroBg from "@assets/Dark_textured_black_background_with_subtle_deep_gr_delpmaspu_1775686230596.png";
+import heroBg from "@assets/zoom_out_to_202604122101.png";
 
 const quickLinks = [
   { href: "/relprev", label: "RELPREV", desc: "Relatório de Prevenção de Acidentes", icon: FileText, color: "text-amber-500" },
